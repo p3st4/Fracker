@@ -3,6 +3,7 @@
 Közös nyilvántartás arról, hogy melyik fagyasztóban mi van, mióta és mennyi. Böngészőben fut telefonon, tableten és gépen, és a kezdőképernyőre is kitehető.
 
 - több fagyasztó, keresés ékezet nélkül is, a legrégebbi tétel van elöl
+- lejárati dátum tételenként: 30 nappal előtte és lejárat után az app figyelmeztet
 - betétel, részleges vagy teljes kivétel, áthelyezés
 - napló: mi, mikor, mennyi, ki tette be vagy vette ki
 - azonnali szinkron az eszközök között, és már használt eszközön internet nélkül is működik

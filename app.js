@@ -1,11 +1,11 @@
 import { openStore, NOW, Inc } from "./store.js";
-import { UNITS, parseQty, formatQty, round, isoDate, daysSince, ageText, matches, oldestFirst, fold } from "./model.js";
+import { UNITS, parseQty, formatQty, round, isoDate, daysSince, ageText, matches, urgentFirst, addMonths, expiryState, expiryText, fold } from "./model.js";
 
 const root = document.getElementById("app");
-const OLD_DAYS = 180; // ennyi nap után kap kiemelést egy tétel
+const OLD_DAYS = 180; // ennyi nap után kap kiemelést egy tétel, ha nincs megadva lejárata
 
 const state = {
-  user: null, denied: false, view: "stock", freezer: "all", query: "",
+  user: null, denied: false, view: "stock", freezer: "all", query: "", expiring: false,
   freezers: null, items: null, log: null, members: null,
 };
 let store, stopWatching = () => {}, toastTimer;
@@ -84,7 +84,7 @@ function itemDialog(item) {
   const known = new Map();
   for (const x of [...state.log].reverse()) known.set(fold(x.item), { name: x.item, unit: x.unit });
   const start = item ?? {
-    name: "", qty: "", unit: "db", note: "", frozenAt: isoDate(),
+    name: "", qty: "", unit: "db", note: "", frozenAt: isoDate(), expiresAt: "",
     freezerId: state.freezer === "all" ? sortedFreezers()[0].id : state.freezer,
   };
   const unit = h("select", { name: "unit" }, options(UNITS.map((u) => [u, u]), start.unit));
@@ -96,6 +96,18 @@ function itemDialog(item) {
       if (!item && k) unit.value = k.unit;
     },
   });
+  // A gyorsgomb a betétel napjától számol, és követi, ha azt utólag átírják.
+  let months = null;
+  const frozenAt = h("input", {
+    name: "frozenAt", type: "date", value: start.frozenAt, max: isoDate(),
+    onchange: () => { if (months) setMonths(months); },
+  });
+  const expiresAt = h("input", { name: "expiresAt", type: "date", value: start.expiresAt ?? "", onchange: () => { months = null; } });
+  const setMonths = (n) => {
+    months = n;
+    expiresAt.value = n ? addMonths(frozenAt.value || isoDate(), n) : "";
+  };
+  const quick = (n, text, label) => h("button", { type: "button", "aria-label": label, onclick: () => setMonths(n) }, text);
   const body = h("div", { class: "fields" },
     field("Mi ez?", name),
     h("datalist", { id: "known" }, [...known.values()].map((k) => h("option", { value: k.name }))),
@@ -104,7 +116,10 @@ function itemDialog(item) {
       field("Egység", unit)),
     field("Melyik fagyasztóba?", h("select", { name: "freezerId" },
       options(sortedFreezers().map((f) => [f.id, f.name]), start.freezerId))),
-    field("Mikor került be?", h("input", { name: "frozenAt", type: "date", value: start.frozenAt, max: isoDate() })),
+    field("Mikor került be?", frozenAt),
+    h("div", { class: "field" }, field("Meddig jó? (nem kötelező)", expiresAt),
+      h("div", { class: "quick" }, [3, 6, 12].map((n) => quick(n, `${n} hó`, `${n} hónapig jó`)),
+        quick(0, "Nincs", "Nincs lejárat"))),
     field("Megjegyzés (nem kötelező)", h("input", { name: "note", value: start.note, maxlength: 200, autocomplete: "off" })));
 
   openDialog(item ? "Tétel szerkesztése" : "Új tétel", body, h("button", { class: "primary" }, item ? "Mentés" : "Betettem"), (form) => {
@@ -116,6 +131,8 @@ function itemDialog(item) {
     if (!data.name) return fail(form, "Írd be, mi került a fagyasztóba.", "name");
     if (!data.qty) return fail(form, "A mennyiség nullánál nagyobb szám legyen, például 2 vagy 0,5.", "qty");
     if (!data.frozenAt || daysSince(data.frozenAt) < 0) return fail(form, "Adj meg egy mai vagy korábbi dátumot.", "frozenAt");
+    if (v.expiresAt && v.expiresAt < v.frozenAt) return fail(form, "A lejárat nem lehet korábbi a betétel napjánál.", "expiresAt");
+    if (v.expiresAt || item?.expiresAt) data.expiresAt = v.expiresAt;
     if (!item) {
       save([
         { op: "set", col: "items", id: store.newId(), data: { ...data, by: state.user.email, byName: state.user.name } },
@@ -206,27 +223,49 @@ function confirmDialog(title, text, label, action) {
 // --- Nézetek ---------------------------------------------------------------
 
 function itemRow(item) {
-  const old = daysSince(item.frozenAt) >= OLD_DAYS;
+  const expiry = expiryState(item.expiresAt);
+  const old = !expiry && daysSince(item.frozenAt) >= OLD_DAYS;
   return h("li", { class: "item" },
     h("button", { class: "item-main", "aria-label": `${item.name} szerkesztése`, onclick: () => itemDialog(item) },
       h("span", { class: "item-name" }, item.name),
       h("span", { class: "item-qty" }, qtyText(item)),
       h("span", { class: "item-meta" },
         h("span", { class: old ? "old" : null }, `${item.frozenAt.replaceAll("-", ". ")}. · ${ageText(item.frozenAt)}`),
-        item.note && ` · ${item.note}`)),
+        item.note && ` · ${item.note}`),
+      expiry && h("span", { class: `expiry ${expiry}` }, expiryText(item.expiresAt))),
     h("button", { class: "take", "aria-label": `${item.name} kivétele`, onclick: () => takeDialog(item) }, "Kivesz"));
 }
 
+const needsAttention = (item) => ["expired", "soon"].includes(expiryState(item.expiresAt));
+
+function expiryBanner() {
+  const count = (wanted) => state.items.filter((i) => expiryState(i.expiresAt) === wanted).length;
+  const expired = count("expired"), soon = count("soon");
+  if (!expired && !soon) { state.expiring = false; return null; }
+  const text = [expired && `${expired} tétel lejárt`, soon && `${soon} tétel hamarosan lejár`].filter(Boolean).join(", ");
+  return h("button", {
+    class: `alert ${expired ? "expired" : "soon"}`, "aria-pressed": String(state.expiring),
+    onclick: () => {
+      state.expiring = !state.expiring;
+      if (state.expiring) { state.freezer = "all"; state.query = ""; }
+      render();
+    },
+  }, h("span", {}, text), h("span", { class: "alert-action" }, state.expiring ? "Összes tétel" : "Mutasd"));
+}
+
 function board() {
-  const shown = state.items.filter((i) => matches(i, state.query)).sort(oldestFirst);
+  const shown = state.items
+    .filter((i) => matches(i, state.query) && (!state.expiring || needsAttention(i))).sort(urgentFirst);
   const all = sortedFreezers();
   // Ha egy fagyasztót épp akkor töröltek, amikor más beletett valamit, a tétel akkor se tűnjön el.
   const orphans = new Set(state.items.map((i) => i.freezerId).filter((id) => !all.some((f) => f.id === id)));
   const groups = [...all, ...[...orphans].map((id) => ({ id, name: freezerName(id) }))]
     .filter((f) => state.freezer === "all" || f.id === state.freezer)
     .map((f) => ({ ...f, items: shown.filter((i) => i.freezerId === f.id) }))
-    .filter((g) => g.items.length || !state.query);
-  if (!groups.length) return h("p", { class: "empty" }, `Nincs találat erre: „${state.query}”.`);
+    .filter((g) => g.items.length || !(state.query || state.expiring));
+  if (!groups.length) {
+    return h("p", { class: "empty" }, state.query ? `Nincs találat erre: „${state.query}”.` : "Ebben a fagyasztóban nincs lejáró tétel.");
+  }
   return h("div", { class: "board" }, groups.map((g) => h("section", { class: "freezer" },
     h("h2", {}, g.name, h("small", {}, `${g.items.length} tétel`)),
     g.items.length ? h("ul", {}, g.items.map(itemRow)) : h("p", { class: "empty" }, "Üres."))));
@@ -238,12 +277,13 @@ function stockView() {
       h("p", {}, "Vedd fel az elsőt, utána már rögzítheted is, mi van benne."),
       h("button", { class: "primary", onclick: () => freezerDialog() }, "Fagyasztó hozzáadása"));
   }
+  const banner = expiryBanner();
   const list = h("div", {}, board());
   const tab = (id, name, count) => h("button", {
     class: "chip", "aria-pressed": String(state.freezer === id),
     onclick: () => { state.freezer = id; render(); },
   }, name, h("small", {}, String(count)));
-  return h("div", {},
+  return h("div", {}, banner,
     h("div", { class: "filters" },
       h("input", {
         type: "search", id: "search", value: state.query, placeholder: "Keresés", "aria-label": "Keresés a készletben",
@@ -367,5 +407,13 @@ try {
   message("Nem sikerült elindulni", "Ellenőrizd az internetkapcsolatot, majd töltsd újra az oldalt.",
     h("button", { class: "primary", onclick: () => location.reload() }, "Újratöltés"));
 }
+
+// Ha az app napokig nyitva marad a háttérben, a „ma” és a lejáratok frissüljenek.
+let shownDay = isoDate();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || shownDay === isoDate() || !state.user) return;
+  shownDay = isoDate();
+  render();
+});
 
 if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("sw.js");

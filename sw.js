@@ -23,7 +23,8 @@ self.addEventListener("fetch", (e) => {
   if (request.url.startsWith(SDK)) {
     e.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
   } else if (request.url.startsWith(self.registration.scope)) {
-    e.respondWith(fetch(request).then((res) => {
+    // no-cache: a szervertől kérdezzük meg, változott-e, különben régi és új fájlok keveredhetnének.
+    e.respondWith(fetch(request, { cache: "no-cache" }).then((res) => {
       if (res.ok) {
         const copy = res.clone();
         e.waitUntil(caches.open(CACHE).then((c) => c.put(request, copy)));

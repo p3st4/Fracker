@@ -42,5 +42,37 @@ export const matches = (item, query) => {
   return fold(query).split(/\s+/).every((word) => text.includes(word));
 };
 
+export const WARN_DAYS = 30; // ennyi nappal a lejárat előtt figyelmeztet
+
+/** iso + n hónap; ha a célhónap rövidebb, annak utolsó napja (jan. 31. + 1 → febr. 28.) */
+export function addMonths(iso, n) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const last = new Date(y, m + n, 0);
+  return isoDate(new Date(last.getFullYear(), last.getMonth(), Math.min(d, last.getDate())));
+}
+
+/** "expired" | "soon" | "ok", vagy null, ha nincs megadva lejárat. A lejárat napján még jó. */
+export function expiryState(iso, today) {
+  if (!iso) return null;
+  const left = -daysSince(iso, today);
+  return left < 0 ? "expired" : left <= WARN_DAYS ? "soon" : "ok";
+}
+
+export function expiryText(iso, today) {
+  const left = -daysSince(iso, today);
+  if (left < -1) return `${-left} napja lejárt`;
+  if (left === -1) return "tegnap lejárt";
+  if (left === 0) return "ma jár le";
+  if (left === 1) return "holnap jár le";
+  if (left <= WARN_DAYS) return `${left} nap múlva lejár`;
+  return `jó eddig: ${iso.replaceAll("-", ". ")}.`;
+}
+
+/** Elöl a lejártak és a hamarosan lejárók, utánuk a többi a legrégebbivel kezdve. */
+export const urgentFirst = (a, b) => {
+  const key = (x) => ["expired", "soon"].includes(expiryState(x.expiresAt)) ? x.expiresAt : "9999";
+  return key(a).localeCompare(key(b)) || oldestFirst(a, b);
+};
+
 export const oldestFirst = (a, b) =>
   a.frozenAt.localeCompare(b.frozenAt) || a.name.localeCompare(b.name, "hu");
