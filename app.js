@@ -1,8 +1,11 @@
 import { openStore, NOW, Inc } from "./store.js";
 import { UNITS, parseQty, formatQty, round, isoDate, daysSince, ageText, matches, urgentFirst, addMonths, expiryState, expiryText, fold } from "./model.js";
+import { ICONS, iconFor } from "./food.js";
 
 const root = document.getElementById("app");
 const OLD_DAYS = 180; // ennyi nap után kap kiemelést egy tétel, ha nincs megadva lejárata
+
+const DEFAULT_MONTHS = 12; // új tételnél ennyi hónap a felajánlott lejárat
 
 const state = {
   user: null, denied: false, view: "stock", freezer: "all", query: "", expiring: false,
@@ -84,20 +87,43 @@ function itemDialog(item) {
   const known = new Map();
   for (const x of [...state.log].reverse()) known.set(fold(x.item), { name: x.item, unit: x.unit });
   const start = item ?? {
-    name: "", qty: "", unit: "db", note: "", frozenAt: isoDate(), expiresAt: "",
+    name: "", qty: "", unit: "db", note: "", frozenAt: isoDate(), expiresAt: addMonths(isoDate(), DEFAULT_MONTHS),
     freezerId: state.freezer === "all" ? sortedFreezers()[0].id : state.freezer,
   };
   const unit = h("select", { name: "unit" }, options(UNITS.map((u) => [u, u]), start.unit));
   const name = h("input", {
     name: "name", value: start.name, maxlength: 80, list: "known", autocomplete: "off",
     placeholder: "pl. csirkemell", autofocus: !item,
+    oninput: () => showIcon(),
     onchange: () => {
+      showIcon();
       const k = known.get(fold(name.value.trim()));
       if (!item && k) unit.value = k.unit;
     },
   });
+  // Üres ikon = automatikus, a név alapján; csak a kézzel választottat tároljuk.
+  let icon = start.icon ?? "";
+  const iconButton = h("button", {
+    type: "button", class: "icon-button", "aria-expanded": "false",
+    onclick: () => togglePicker(picker.hidden),
+  });
+  const choose = (value) => { icon = value; showIcon(); togglePicker(false); iconButton.focus(); };
+  const picker = h("div", { class: "picker", hidden: true, role: "group", "aria-label": "Ikon választása" },
+    h("button", { type: "button", class: "auto", onclick: () => choose("") }, "Automatikus, a név alapján"),
+    ICONS.map((x) => h("button", { type: "button", "data-icon": x, onclick: () => choose(x) }, x)));
+  function togglePicker(open) {
+    picker.hidden = !open;
+    iconButton.setAttribute("aria-expanded", String(open));
+  }
+  function showIcon() {
+    const current = icon || iconFor(name.value);
+    iconButton.textContent = current;
+    iconButton.setAttribute("aria-label", `Ikon: ${current}. Módosítás`);
+    for (const b of picker.children) b.setAttribute("aria-pressed", String((b.dataset.icon ?? "") === icon));
+  }
+  showIcon();
   // A gyorsgomb a betétel napjától számol, és követi, ha azt utólag átírják.
-  let months = null;
+  let months = item ? null : DEFAULT_MONTHS;
   const frozenAt = h("input", {
     name: "frozenAt", type: "date", value: start.frozenAt, max: isoDate(),
     onchange: () => { if (months) setMonths(months); },
@@ -109,7 +135,8 @@ function itemDialog(item) {
   };
   const quick = (n, text, label) => h("button", { type: "button", "aria-label": label, onclick: () => setMonths(n) }, text);
   const body = h("div", { class: "fields" },
-    field("Mi ez?", name),
+    h("div", { class: "name-row" }, iconButton, field("Mi ez?", name)),
+    picker,
     h("datalist", { id: "known" }, [...known.values()].map((k) => h("option", { value: k.name }))),
     h("div", { class: "pair" },
       field("Mennyiség", h("input", { name: "qty", inputmode: "decimal", autocomplete: "off", value: item ? formatQty(item.qty).replace(/\s/g, "") : "" })),
@@ -133,6 +160,7 @@ function itemDialog(item) {
     if (!data.frozenAt || daysSince(data.frozenAt) < 0) return fail(form, "Adj meg egy mai vagy korábbi dátumot.", "frozenAt");
     if (v.expiresAt && v.expiresAt < v.frozenAt) return fail(form, "A lejárat nem lehet korábbi a betétel napjánál.", "expiresAt");
     if (v.expiresAt || item?.expiresAt) data.expiresAt = v.expiresAt;
+    if (icon || item?.icon) data.icon = icon;
     if (!item) {
       save([
         { op: "set", col: "items", id: store.newId(), data: { ...data, by: state.user.email, byName: state.user.name } },
@@ -227,6 +255,7 @@ function itemRow(item) {
   const old = !expiry && daysSince(item.frozenAt) >= OLD_DAYS;
   return h("li", { class: "item" },
     h("button", { class: "item-main", "aria-label": `${item.name} szerkesztése`, onclick: () => itemDialog(item) },
+      h("span", { class: "item-icon", "aria-hidden": "true" }, item.icon || iconFor(item.name)),
       h("span", { class: "item-name" }, item.name),
       h("span", { class: "item-qty" }, qtyText(item)),
       h("span", { class: "item-meta" },

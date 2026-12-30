@@ -3,7 +3,8 @@
 Közös nyilvántartás arról, hogy melyik fagyasztóban mi van, mióta és mennyi. Böngészőben fut telefonon, tableten és gépen, és a kezdőképernyőre is kitehető.
 
 - több fagyasztó, keresés ékezet nélkül is, a legrégebbi tétel van elöl
-- lejárati dátum tételenként: 30 nappal előtte és lejárat után az app figyelmeztet
+- lejárati dátum tételenként: alapból egy év, 30 nappal előtte és lejárat után az app figyelmeztet
+- ikon minden tételhez a neve alapján, kézzel is átállítható
 - betétel, részleges vagy teljes kivétel, áthelyezés
 - napló: mi, mikor, mennyi, ki tette be vagy vette ki
 - azonnali szinkron az eszközök között, és már használt eszközön internet nélkül is működik
@@ -52,6 +53,7 @@ A `http://localhost:5173/?emulator` cím a helyi Firebase-emulátorhoz csatlakoz
 | `app.js` | felület |
 | `store.js` | adattárolás (Firebase vagy próbamód) |
 | `model.js` | tiszta függvények, tesztelve |
+| `food.js` | ikon a tétel nevéből |
 | `sw.js` | offline indulás |
 | `firestore.rules` | hozzáférési szabályok |
 
