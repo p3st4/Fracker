@@ -12,12 +12,13 @@ export const ICONS = {
   fott: ["Főtt étel", "game-icons:cooking-pot", "gray", "fott"],
   szarnyas: ["Csirke, pulyka", "drumstick-bite", "orange", "csirke pulyka tyuk szarnyas"],
   kacsa: ["Kacsa, liba", "feather", "blue", "kacsa liba"],
-  sertes: ["Disznóhús", "mdi:pig", "pink", "sertes diszno malac tarja"],
+  sertes: ["Disznóhús", "mdi:pig", "pink", "sertes diszno malac"],
   karaj: ["Karaj", "griddy-icons:steak-filled", "pink", "karaj"],
-  flekken: ["Flekken", "griddy-icons:steak-grilled-filled", "orange", "flekken flekkennekvalo"],
+  flekken: ["Flekken, tarja", "griddy-icons:steak-grilled-filled", "orange", "flekken flekkennekvalo tarja"],
   comb: ["Disznócomb", "mingcute:ham-fill", "pink", "disznocomb sertescomb diszno+comb sertes+comb"],
   csulok: ["Csülök", "game-icons:ham-shank", "pink", "csulok csulk"],
   borda: ["Disznóborda", "own:ribs", "pink", "borda oldalas"],
+  csont: ["Csont", "bone", "gray", "csont csontok"],
   sonka: ["Sonka", "fluent-emoji-high-contrast:cut-of-meat", "pink", "sonka"],
   marha: ["Marha, hús", "cow", "brown", "marha borju barany birka steak vadhus szarvas ozhus nyul maj"],
   fasirt: ["Fasírt, burger", "burger", "brown", "fasirt huspogacsa burger"],
@@ -126,7 +127,8 @@ function best(list, text) {
 export function iconFor(name) {
   // A „sajttal”, „csirkével” csak kiegészítő, ne az döntsön.
   const words = fold(name).split(/[^a-z0-9]+/).filter((w) => w && (/level$/.test(w) || !/(v|([b-z])\2)[ae]l$/.test(w)));
-  const text = words.join(" ");
+  // „csont nélkül”, „csontos”, „kicsontozott”: itt a csont csak jelző.
+  const text = words.join(" ").replace(/csont nelkul\w*|\w*csonto[sz]\w*/g, "");
   return best(first, text) ?? best(strong, text) ?? best(weak, text) ?? DEFAULT_ICON;
 }
 
