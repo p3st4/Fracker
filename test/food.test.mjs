@@ -10,8 +10,14 @@ const cases = {
   "Őszibarack": "barack", "Almás pite": "suti", "Szilvás gombóc": "gomboc", "Gomba": "gomba", "Zöldborsó": "borso",
   "Zöldbab": "bab", "Babgulyás": "leves", "Sütőtök": "tok", "Fokhagyma": "fokhagyma", "Vegyes zöldség": "repa",
   "Csirkemell sajttal": "szarnyas", "Rizs csirkével": "rizs", "Sült krumpli": "krumpli", "Jégkrém": "jegkrem", "Jégkocka": "jeg",
-  "Fagyasztott málna": "eper", "Tejföl": "tej", "Pizza": "pizza", "Valami": DEFAULT_ICON, "": DEFAULT_ICON,
+  "Fagyasztott málna": "malna", "Tejföl": "tej", "Pizza": "pizza", "Valami": DEFAULT_ICON, "": DEFAULT_ICON,
   "Vinetta": "padlizsan", "vineta": "padlizsan", "Vinete krém": "padlizsan", "Sült padlizsán": "padlizsan", "Meggylekvár": "lekvar",
+  "Csülök": "csulok", "Füstölt csülök": "csulok", "Csülkös bableves": "leves", "Sonka": "sonka", "Darált disznó hús": "sertes",
+  "darált disznóhús": "sertes", "Kolbász": "kolbasz", "Pástétom": "pastetom", "Májpástétom": "pastetom", "Májkrém": "pastetom",
+  "Borda": "borda", "Sertésborda": "borda", "Oldalas": "borda", "Zsír": "zsir", "Kacsazsír": "zsir", "Tepertő": "teperto",
+  "Tepertyű": "teperto", "Tepertős pogácsa": "pekseg", "Brokkoli": "brokkoli", "Szilva": "szilva", "Eper": "eper",
+  "Áfonya": "afonya", "Málna": "malna", "Szeder": "szeder", "Tökfőzelék": "fozelek", "Főtt kukorica": "kukorica",
+  "Maradék étel": "fott", "Vegyes gyümölcs": "gyumolcs", "Csirkemáj": "marha",
 };
 
 test("ikon a tétel nevéből", () => {
@@ -30,5 +36,5 @@ test("minden ikonhoz van rajz, elfér az adatbázisban, és megkülönböztethet
 test("a kézzel választott ikon az erősebb, a régi emoji is érvényes, az ismeretlen nem", () => {
   assert.equal(resolveIcon("pizza", "Málna"), "pizza");
   assert.equal(resolveIcon("🍕", "Málna"), "pizza");
-  for (const none of ["", undefined, "???", "constructor"]) assert.equal(resolveIcon(none, "Málna"), "eper");
+  for (const none of ["", undefined, "???", "constructor"]) assert.equal(resolveIcon(none, "Málna"), "malna");
 });

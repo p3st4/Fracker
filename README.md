@@ -60,4 +60,9 @@ A `http://localhost:5173/?emulator` cím a helyi Firebase-emulátorhoz csatlakoz
 
 A Firebase SDK verziója a `store.js`-ben és az `sw.js`-ben is szerepel, együtt kell frissíteni.
 
-Az ikonok a [Font Awesome Free](https://fontawesome.com) készletből valók (CC BY 4.0).
+Az ikonok forrása:
+
+- [Font Awesome Free](https://fontawesome.com) (CC BY 4.0)
+- [game-icons.net](https://game-icons.net), Lorc, Delapouite és mások (CC BY 3.0)
+- [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Microsoft (MIT)
+- [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0)

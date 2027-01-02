@@ -1,19 +1,29 @@
 // A tételek ikonjai és az ikon kiválasztása a tétel nevéből.
 // Új szót a megfelelő sor végére kell írni, ékezet nélkül, kisbetűvel; a + szóközt jelent.
-// Új rajzhoz futtasd újra a tools/font-awesome.mjs szkriptet.
+// Új rajzhoz futtasd újra a tools/glyphs.mjs szkriptet.
 import { fold } from "./model.js";
 
-// azonosító (ez kerül az adatbázisba, legfeljebb 16 karakter): [felirat, Font Awesome rajz, szín, szavak]
+// azonosító (ez kerül az adatbázisba, legfeljebb 16 karakter): [felirat, rajz, szín, szavak]
+// A rajz neve előtag nélkül Font Awesome, különben „készlet:név” (lásd tools/glyphs.mjs).
 export const ICONS = {
-  leves: ["Leves", "bowl-food", "orange", "leves halaszle gulyas fozelek"],
-  ragu: ["Ragu, pörkölt", "bowl-food", "red", "porkolt paprikas tokany ragu lecso rakott toltott+kaposzta toltott+paprika"],
+  leves: ["Leves", "mdi:pot-steam", "orange", "leves halaszle gulyas csorba ciorba"],
+  fozelek: ["Főzelék", "mdi:pot-mix", "green", "fozelek"],
+  ragu: ["Ragu, pörkölt", "mdi:pot-mix", "red", "porkolt paprikas tokany ragu lecso rakott szarma sarmale toltott+kaposzta toltott+paprika"],
+  fott: ["Főtt étel", "game-icons:cooking-pot", "gray", "fott"],
   szarnyas: ["Csirke, pulyka", "drumstick-bite", "orange", "csirke pulyka tyuk szarnyas"],
   kacsa: ["Kacsa, liba", "feather", "blue", "kacsa liba"],
-  sertes: ["Sertés", "bacon", "pink", "sertes diszno malac karaj tarja oldalas csulok"],
+  sertes: ["Disznóhús", "mdi:pig", "pink", "sertes diszno malac karaj tarja"],
+  csulok: ["Csülök", "game-icons:ham-shank", "pink", "csulok csulk"],
+  borda: ["Borda, oldalas", "game-icons:ribcage", "red", "borda oldalas"],
+  sonka: ["Sonka", "fluent-emoji-high-contrast:cut-of-meat", "pink", "sonka"],
   marha: ["Marha, hús", "cow", "brown", "marha borju barany birka steak vadhus szarvas ozhus nyul maj"],
   fasirt: ["Fasírt, burger", "burger", "brown", "fasirt huspogacsa burger"],
-  virsli: ["Virsli, kolbász", "hotdog", "red", "virsli kolbasz hurka"],
-  szalonna: ["Szalonna, sonka", "bacon", "red", "szalonna bacon sonka teperto"],
+  kolbasz: ["Kolbász, hurka", "game-icons:sausage", "red", "kolbasz hurka"],
+  virsli: ["Virsli", "hotdog", "orange", "virsli"],
+  szalonna: ["Szalonna", "bacon", "red", "szalonna bacon"],
+  pastetom: ["Pástétom", "jar", "gray", "pastetom majkrem majas"],
+  zsir: ["Zsír", "jar", "white", "zsir"],
+  teperto: ["Tepertő", "jar", "brown", "teperto tepertyu toportyu"],
   hal: ["Hal", "fish", "blue", "hal lazac pisztrang harcsa ponty tokehal"],
   rak: ["Rák", "shrimp", "pink", "garnela rak"],
   teszta: ["Tészta", "plate-wheat", "yellow", "teszta spagetti makaroni lasagne bolognai tarhonya"],
@@ -36,21 +46,27 @@ export const ICONS = {
   kukorica: ["Kukorica", "wheat-awn", "yellow", "kukorica"],
   repa: ["Répa, zöldség", "carrot", "orange", "repa"],
   krumpli: ["Krumpli", "cookie", "yellow", "krumpli burgonya"],
-  brokkoli: ["Brokkoli, karfiol", "tree", "green", "brokkoli karfiol"],
+  brokkoli: ["Brokkoli", "game-icons:broccoli", "green", "brokkoli"],
+  karfiol: ["Karfiol", "game-icons:broccoli", "gray", "karfiol"],
   kaposzta: ["Káposzta, spenót", "leaf", "green", "kaposzta spenot soska kelbimbo salata"],
   paprika: ["Paprika", "pepper-hot", "red", "paprika"],
   paradicsom: ["Paradicsom", "apple-whole", "red", "paradicsom"],
   hagyma: ["Hagyma", "droplet", "brown", "hagyma"],
   fokhagyma: ["Fokhagyma", "droplet", "gray", "fokhagyma"],
-  padlizsan: ["Padlizsán", "pepper-hot", "purple", "padlizsan vinetta vineta vinete"],
+  padlizsan: ["Padlizsán", "fluent-emoji-high-contrast:eggplant", "purple", "padlizsan vinetta vineta vinete"],
   cukkini: ["Cukkini, uborka", "pepper-hot", "green", "cukkini uborka"],
   tok: ["Tök", "apple-whole", "orange", "tok"],
   gomba: ["Gomba", "umbrella", "brown", "gomba"],
   fuszer: ["Fűszernövény", "mortar-pestle", "green", "petrezselyem kapor bazsalikom fuszer zoldfuszer medvehagyma"],
-  eper: ["Eper, málna", "holly-berry", "pink", "eper malna ribizli"],
-  afonya: ["Áfonya, szeder", "holly-berry", "blue", "afonya szeder"],
+  eper: ["Eper", "game-icons:strawberry", "red", "eper"],
+  malna: ["Málna", "game-icons:raspberry", "pink", "malna"],
+  afonya: ["Áfonya", "fluent-emoji-high-contrast:blueberries", "blue", "afonya"],
+  szeder: ["Szeder", "game-icons:raspberry", "purple", "szeder"],
+  ribizli: ["Ribizli", "game-icons:elderberry", "red", "ribizli"],
   meggy: ["Meggy, cseresznye", "holly-berry", "red", "meggy cseresznye"],
-  szolo: ["Szőlő, szilva", "holly-berry", "purple", "szolo szilva"],
+  szilva: ["Szilva", "game-icons:plum", "purple", "szilva"],
+  szolo: ["Szőlő", "game-icons:grapes", "purple", "szolo"],
+  gyumolcs: ["Vegyes gyümölcs", "game-icons:berries-bowl", "pink", ""],
   barack: ["Barack", "apple-whole", "pink", "barack"],
   alma: ["Alma, körte", "apple-whole", "green", "alma korte"],
   banan: ["Banán", "moon", "yellow", "banan"],
@@ -65,7 +81,7 @@ export const ICONS = {
 export const DEFAULT_ICON = "alap";
 
 // Csak akkor döntenek, ha pontosabb szó nincs a névben (pl. „csirkehús” → csirke).
-const WEAK = { marha: "hus daralt", szarnyas: "comb szarny", repa: "zoldseg", eper: "gyumolcs", etel: "maradek etel" };
+const WEAK = { marha: "hus daralt", szarnyas: "comb szarny", repa: "zoldseg", gyumolcs: "gyumolcs", fott: "maradek etel" };
 
 // A korábbi változatban kézzel választott emojik megfelelői.
 const LEGACY = {
