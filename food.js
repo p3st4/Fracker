@@ -12,9 +12,12 @@ export const ICONS = {
   fott: ["Főtt étel", "game-icons:cooking-pot", "gray", "fott"],
   szarnyas: ["Csirke, pulyka", "drumstick-bite", "orange", "csirke pulyka tyuk szarnyas"],
   kacsa: ["Kacsa, liba", "feather", "blue", "kacsa liba"],
-  sertes: ["Disznóhús", "mdi:pig", "pink", "sertes diszno malac karaj tarja"],
+  sertes: ["Disznóhús", "mdi:pig", "pink", "sertes diszno malac tarja"],
+  karaj: ["Karaj", "griddy-icons:steak-filled", "pink", "karaj"],
+  flekken: ["Flekken", "griddy-icons:steak-grilled-filled", "orange", "flekken flekkennekvalo"],
+  comb: ["Disznócomb", "mingcute:ham-fill", "pink", "disznocomb sertescomb diszno+comb sertes+comb"],
   csulok: ["Csülök", "game-icons:ham-shank", "pink", "csulok csulk"],
-  borda: ["Borda, oldalas", "game-icons:ribcage", "red", "borda oldalas"],
+  borda: ["Disznóborda", "own:ribs", "pink", "borda oldalas"],
   sonka: ["Sonka", "fluent-emoji-high-contrast:cut-of-meat", "pink", "sonka"],
   marha: ["Marha, hús", "cow", "brown", "marha borju barany birka steak vadhus szarvas ozhus nyul maj"],
   fasirt: ["Fasírt, burger", "burger", "brown", "fasirt huspogacsa burger"],
@@ -88,7 +91,7 @@ export const DEFAULT_ICON = "alap";
 const FIRST = { olvasztani: "olvasztani" };
 
 // Csak akkor döntenek, ha pontosabb szó nincs a névben (pl. „csirkehús” → csirke).
-const WEAK = { marha: "hus daralt", szarnyas: "comb szarny", repa: "zoldseg", gyumolcs: "gyumolcs", fott: "maradek etel" };
+const WEAK = { marha: "hus daralt", comb: "comb", szarnyas: "szarny", repa: "zoldseg", gyumolcs: "gyumolcs", fott: "maradek etel" };
 
 // A korábbi változatban kézzel választott emojik megfelelői.
 const LEGACY = {

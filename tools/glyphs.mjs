@@ -1,6 +1,7 @@
 // A food.js-ben használt rajzokat kigyűjti a glyphs.js fájlba.
 //   npm i --prefix /tmp/ikonok @fortawesome/fontawesome-free @iconify-json/game-icons \
-//     @iconify-json/fluent-emoji-high-contrast @iconify-json/mdi
+//     @iconify-json/fluent-emoji-high-contrast @iconify-json/mdi @iconify-json/griddy-icons @iconify-json/mingcute
+// A saját rajzok az own-icons.json fájlban vannak („own:” előtag).
 //   node tools/glyphs.mjs /tmp/ikonok
 import { readFileSync, writeFileSync } from "node:fs";
 import { ICONS } from "../food.js";
@@ -15,7 +16,9 @@ function load(name) {
     const svg = readFileSync(`${modules}/@fortawesome/fontawesome-free/svgs/solid/${icon}.svg`, "utf8");
     return [svg.match(/viewBox="([\d. -]+)"/)[1], svg];
   }
-  const data = sets[set] ??= json(`@iconify-json/${set}/icons.json`);
+  const data = sets[set] ??= set === "own"
+    ? JSON.parse(readFileSync(new URL("./own-icons.json", import.meta.url), "utf8"))
+    : json(`@iconify-json/${set}/icons.json`);
   const found = data.icons[icon];
   if (!found) throw new Error(`Nincs ilyen ikon: ${name}`);
   return [`0 0 ${found.width ?? data.width ?? 16} ${found.height ?? data.height ?? 16}`, found.body];
@@ -34,7 +37,8 @@ writeFileSync(new URL("../glyphs.js", import.meta.url), `// Generált fájl, lá
  *  License - https://fontawesome.com/license/free (Icons: CC BY 4.0) Copyright Fonticons, Inc.
  *  game-icons: https://game-icons.net, Lorc, Delapouite & contributors (CC BY 3.0)
  *  fluent-emoji-high-contrast: Fluent Emoji, Copyright Microsoft Corporation (MIT)
- *  mdi: Material Design Icons, https://pictogrammers.com (Apache 2.0) */
+ *  mdi: Material Design Icons, https://pictogrammers.com (Apache 2.0)
+ *  griddy-icons (MIT); mingcute: MingCute Icon, https://github.com/Richard9394/MingCute (Apache 2.0) */
 export const GLYPHS = {
 ${lines.join("\n")}
 };

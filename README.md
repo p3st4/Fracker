@@ -66,3 +66,6 @@ Az ikonok forrása:
 - [game-icons.net](https://game-icons.net), Lorc, Delapouite és mások (CC BY 3.0)
 - [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Microsoft (MIT)
 - [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0)
+- [MingCute](https://github.com/Richard9394/MingCute) (Apache 2.0)
+- [Griddy Icons](https://icon-sets.iconify.design/griddy-icons/) (MIT)
+- a disznóborda saját rajz
