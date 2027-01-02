@@ -9,7 +9,7 @@ const cases = {
   "Darált hús": "marha", "darált marha": "marha", "Pulykacomb": "szarnyas", "Tonhal": "hal", "Lazacfilé": "hal",
   "Őszibarack": "barack", "Almás pite": "suti", "Szilvás gombóc": "gomboc", "Gomba": "gomba", "Zöldborsó": "borso",
   "Zöldbab": "bab", "Babgulyás": "leves", "Sütőtök": "tok", "Fokhagyma": "fokhagyma", "Vegyes zöldség": "repa",
-  "Csirkemell sajttal": "szarnyas", "Rizs csirkével": "rizs", "Sült krumpli": "krumpli", "Jégkrém": "jegkrem", "Jégkocka": "jeg",
+  "Csirkemell sajttal": "szarnyas", "Rizs csirkével": "rizs", "Sült krumpli": "szalmakrumpli", "Szalmakrumpli": "szalmakrumpli", "Hasábburgonya": "szalmakrumpli", "Krumpli": "krumpli", "Krumplileves": "leves", "Banán": "banan", "Paradicsom": "paradicsom", "Jégkrém": "jegkrem", "Jégkocka": "jeg",
   "Fagyasztott málna": "malna", "Tejföl": "tej", "Pizza": "pizza", "Valami": DEFAULT_ICON, "": DEFAULT_ICON,
   "Vinetta": "padlizsan", "vineta": "padlizsan", "Vinete krém": "padlizsan", "Sült padlizsán": "padlizsan", "Meggylekvár": "lekvar",
   "Csülök": "csulok", "Füstölt csülök": "csulok", "Csülkös bableves": "leves", "Sonka": "sonka", "Darált disznó hús": "sertes",
