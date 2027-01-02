@@ -2,7 +2,7 @@
 const CACHE = "fracker-1";
 const SDK = "https://www.gstatic.com/firebasejs/13.5.1"; // egyezzen a store.js-sel
 const FILES = [
-  "./", "style.css", "app.js", "store.js", "model.js", "food.js", "glyphs.js", "config.js", "manifest.webmanifest",
+  "./", "style.css", "theme.js", "app.js", "store.js", "model.js", "food.js", "glyphs.js", "config.js", "manifest.webmanifest",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   `${SDK}/firebase-app.js`, `${SDK}/firebase-auth.js`, `${SDK}/firebase-firestore.js`,
 ];

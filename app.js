@@ -375,12 +375,20 @@ function settingsView() {
       : h("button", { class: "quiet", "aria-label": `${m.id} eltávolítása`, onclick: () =>
         confirmDialog("Hozzáférés elvétele", `${m.id} ezután nem látja az adatokat.`, "Eltávolítás",
           () => save([{ op: "delete", col: "members", id: m.id }], "Eltávolítva")) }, "Eltávolítás"));
+  const theme = (value, text) => h("button", {
+    "aria-pressed": String(frackerTheme.get() === value),
+    onclick: () => { frackerTheme.set(value); render(); },
+  }, text);
   return h("div", { class: "settings" },
     h("section", {}, h("h2", {}, "Fagyasztók"), h("ul", {}, sortedFreezers().map(freezerRow)),
       h("button", { onclick: () => freezerDialog() }, "Fagyasztó hozzáadása")),
     !store.demo && h("section", {}, h("h2", {}, "Kik férnek hozzá?"),
       h("ul", {}, [...state.members].sort((a, b) => a.id.localeCompare(b.id)).map(memberRow)),
       h("button", { onclick: memberDialog }, "Családtag hozzáadása")),
+    h("section", {}, h("h2", {}, "Téma"),
+      h("div", { class: "themes", role: "group", "aria-label": "Téma" },
+        theme("auto", "Automatikus"), theme("light", "Világos"), theme("dark", "Sötét")),
+      h("p", { class: "hint" }, "Az automatikus az eszköz beállítását követi. A választás csak ezen az eszközön érvényes.")),
     !store.demo && h("section", {}, h("h2", {}, "Fiók"), h("p", {}, `${state.user.name} (${state.user.email})`),
       h("button", { onclick: () => store.signOut() }, "Kijelentkezés")));
 }

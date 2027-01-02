@@ -1,15 +1,15 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #eef3f5; --card: #fff; --ink: #15262e; --soft: #566b75; --line: #d3dee3;
   --main: #0d6079; --on-main: #fff; --warm: #a34a12; --warm-bg: #fbeadd; --cold-bg: #dceef3; --bad: #b3261e;
   --red: #c0352b; --orange: #c2600c; --yellow: #a67c00; --green: #3a7d34; --blue: #2673a8; --purple: #7b3fa0; --pink: #c2477f; --brown: #855a36; --gray: #66757d;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #10191e; --card: #19262d; --ink: #e4edf0; --soft: #9bb0b9; --line: #2c3d46;
-    --main: #7cc7dd; --on-main: #08242e; --warm: #f2ae80; --warm-bg: #40291b; --cold-bg: #17394a; --bad: #ff9c92;
-    --red: #f0776c; --orange: #f09a4e; --yellow: #e3bd4a; --green: #7cc274; --blue: #74b9e6; --purple: #c08be0; --pink: #ee90b8; --brown: #c99a72; --gray: #b3c0c7;
-  }
+/* A data-theme értékét a theme.js állítja be. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10191e; --card: #19262d; --ink: #e4edf0; --soft: #9bb0b9; --line: #2c3d46;
+  --main: #7cc7dd; --on-main: #08242e; --warm: #f2ae80; --warm-bg: #40291b; --cold-bg: #17394a; --bad: #ff9c92;
+  --red: #f0776c; --orange: #f09a4e; --yellow: #e3bd4a; --green: #7cc274; --blue: #74b9e6; --purple: #c08be0; --pink: #ee90b8; --brown: #c99a72; --gray: #b3c0c7;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.45 system-ui, sans-serif; }
@@ -91,6 +91,11 @@ nav button[aria-current] { color: var(--ink); box-shadow: inset 0 -3px var(--mai
 .settings li { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line); }
 .settings li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .settings section > button { margin-top: 1rem; }
+
+.hint { margin-top: .75rem; font-size: .9rem; color: var(--soft); }
+.themes { display: flex; gap: .5rem; margin-top: .75rem; }
+.themes button { flex: 1; padding-inline: .5rem; }
+.themes button[aria-pressed="true"] { background: var(--main); border-color: var(--main); color: var(--on-main); }
 
 .welcome { display: grid; justify-items: center; gap: .9rem; text-align: center; max-width: 26rem; margin: 16vh auto 0; }
 .welcome img { border-radius: 16px; }

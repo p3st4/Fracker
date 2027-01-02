@@ -4,6 +4,7 @@ Közös nyilvántartás arról, hogy melyik fagyasztóban mi van, mióta és men
 
 - több fagyasztó, keresés ékezet nélkül is, a legrégebbi tétel van elöl
 - lejárati dátum tételenként: alapból egy év, 30 nappal előtte és lejárat után az app figyelmeztet
+- világos, sötét vagy az eszközt követő téma
 - ikon minden tételhez a neve alapján, kézzel is átállítható
 - betétel, részleges vagy teljes kivétel, áthelyezés
 - napló: mi, mikor, mennyi, ki tette be vagy vette ki
@@ -55,6 +56,7 @@ A `http://localhost:5173/?emulator` cím a helyi Firebase-emulátorhoz csatlakoz
 | `model.js` | tiszta függvények, tesztelve |
 | `food.js` | ikonok és a hozzájuk tartozó szavak |
 | `glyphs.js` | az ikonok rajzai, generált fájl |
+| `theme.js` | világos és sötét téma |
 | `sw.js` | offline indulás |
 | `firestore.rules` | hozzáférési szabályok |
 
