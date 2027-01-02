@@ -18,10 +18,13 @@ export const ICONS = {
   sonka: ["Sonka", "fluent-emoji-high-contrast:cut-of-meat", "pink", "sonka"],
   marha: ["Marha, hús", "cow", "brown", "marha borju barany birka steak vadhus szarvas ozhus nyul maj"],
   fasirt: ["Fasírt, burger", "burger", "brown", "fasirt huspogacsa burger"],
-  kolbasz: ["Kolbász, hurka", "game-icons:sausage", "red", "kolbasz hurka"],
+  kolbasz: ["Kolbász", "game-icons:sausage", "red", "kolbasz"],
+  hurka: ["Véreshurka", "game-icons:sausage", "black", "hurka veres"],
+  majas: ["Májas", "game-icons:sausage", "gray", "majas majashurka majas+hurka"],
   virsli: ["Virsli", "hotdog", "orange", "virsli"],
   szalonna: ["Szalonna", "bacon", "red", "szalonna bacon"],
-  pastetom: ["Pástétom", "jar", "gray", "pastetom majkrem majas"],
+  pastetom: ["Pástétom", "jar", "gray", "pastetom majkrem"],
+  olvasztani: ["Olvasztani való", "square", "white", ""],
   zsir: ["Zsír", "jar", "white", "zsir"],
   teperto: ["Tepertő", "jar", "brown", "teperto tepertyu toportyu"],
   hal: ["Hal", "fish", "blue", "hal lazac pisztrang harcsa ponty tokehal"],
@@ -81,6 +84,9 @@ export const ICONS = {
 };
 export const DEFAULT_ICON = "alap";
 
+// Ezek minden más szónál erősebbek (pl. „olvasztani való szalonna”).
+const FIRST = { olvasztani: "olvasztani" };
+
 // Csak akkor döntenek, ha pontosabb szó nincs a névben (pl. „csirkehús” → csirke).
 const WEAK = { marha: "hus daralt", szarnyas: "comb szarny", repa: "zoldseg", gyumolcs: "gyumolcs", fott: "maradek etel" };
 
@@ -100,7 +106,7 @@ const LEGACY = {
 const compile = (pairs) => pairs.flatMap(([icon, words]) =>
   words.split(" ").filter(Boolean).map((w) => ({ icon, word: w.replace("+", " ") })));
 const strong = compile(Object.entries(ICONS).map(([id, [, , , words]]) => [id, words]));
-const weak = compile(Object.entries(WEAK));
+const weak = compile(Object.entries(WEAK)), first = compile(Object.entries(FIRST));
 
 /** Magyarul az összetétel utolsó tagja a lényeg („csirkeleves” leves), ezért a leghátrébb végződő találat nyer. */
 function best(list, text) {
@@ -118,7 +124,7 @@ export function iconFor(name) {
   // A „sajttal”, „csirkével” csak kiegészítő, ne az döntsön.
   const words = fold(name).split(/[^a-z0-9]+/).filter((w) => w && (/level$/.test(w) || !/(v|([b-z])\2)[ae]l$/.test(w)));
   const text = words.join(" ");
-  return best(strong, text) ?? best(weak, text) ?? DEFAULT_ICON;
+  return best(first, text) ?? best(strong, text) ?? best(weak, text) ?? DEFAULT_ICON;
 }
 
 /** A kézzel választott ikon, ha van és ismert, különben a név alapján talált. */
