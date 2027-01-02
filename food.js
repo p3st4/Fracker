@@ -19,6 +19,7 @@ export const ICONS = {
   csulok: ["Csülök", "game-icons:ham-shank", "pink", "csulok csulk"],
   borda: ["Disznóborda", "own:ribs", "pink", "borda oldalas"],
   csont: ["Csont", "bone", "gray", "csont csontok"],
+  kutya: ["Kutyának való", "game-icons:dog-bowl", "brown", ""],
   sonka: ["Sonka", "fluent-emoji-high-contrast:cut-of-meat", "pink", "sonka"],
   marha: ["Marha, hús", "cow", "brown", "marha borju barany birka steak vadhus szarvas ozhus nyul maj"],
   fasirt: ["Fasírt, burger", "burger", "brown", "fasirt huspogacsa burger"],
@@ -56,8 +57,11 @@ export const ICONS = {
   szalmakrumpli: ["Szalmakrumpli", "game-icons:french-fries", "yellow", "szalmakrumpli szalmaburgonya hasabkrumpli hasabburgonya sultkrumpli sult+krumpli sult+burgonya"],
   brokkoli: ["Brokkoli", "game-icons:broccoli", "green", "brokkoli"],
   karfiol: ["Karfiol", "game-icons:broccoli", "gray", "karfiol"],
-  kaposzta: ["Káposzta, spenót", "leaf", "green", "kaposzta spenot soska kelbimbo salata"],
-  paprika: ["Paprika", "pepper-hot", "red", "paprika"],
+  kaposzta: ["Káposzta", "game-icons:cabbage", "green", "kaposzta kelbimbo"],
+  salata: ["Saláta", "fluent-emoji-high-contrast:leafy-green", "green", "salata"],
+  spenot: ["Spenót, sóska", "game-icons:linden-leaf", "green", "spenot soska"],
+  paprika: ["Paprika", "game-icons:bell-pepper", "red", "paprika"],
+  chili: ["Csípős paprika", "pepper-hot", "red", "chili csili csipos+paprika"],
   paradicsom: ["Paradicsom", "game-icons:tomato", "red", "paradicsom"],
   hagyma: ["Hagyma", "droplet", "brown", "hagyma"],
   fokhagyma: ["Fokhagyma", "droplet", "gray", "fokhagyma"],
@@ -89,7 +93,7 @@ export const ICONS = {
 export const DEFAULT_ICON = "alap";
 
 // Ezek minden más szónál erősebbek (pl. „olvasztani való szalonna”).
-const FIRST = { olvasztani: "olvasztani" };
+const FIRST = { olvasztani: "olvasztani", kutya: "kutya kutyanak" };
 
 // Csak akkor döntenek, ha pontosabb szó nincs a névben (pl. „csirkehús” → csirke).
 const WEAK = { marha: "hus daralt", comb: "comb", szarnyas: "szarny", repa: "zoldseg", gyumolcs: "gyumolcs", fott: "maradek etel" };
