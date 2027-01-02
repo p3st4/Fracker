@@ -53,8 +53,11 @@ A `http://localhost:5173/?emulator` cím a helyi Firebase-emulátorhoz csatlakoz
 | `app.js` | felület |
 | `store.js` | adattárolás (Firebase vagy próbamód) |
 | `model.js` | tiszta függvények, tesztelve |
-| `food.js` | ikon a tétel nevéből |
+| `food.js` | ikonok és a hozzájuk tartozó szavak |
+| `glyphs.js` | az ikonok rajzai, generált fájl |
 | `sw.js` | offline indulás |
 | `firestore.rules` | hozzáférési szabályok |
 
 A Firebase SDK verziója a `store.js`-ben és az `sw.js`-ben is szerepel, együtt kell frissíteni.
+
+Az ikonok a [Font Awesome Free](https://fontawesome.com) készletből valók (CC BY 4.0).

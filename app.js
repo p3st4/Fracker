@@ -1,6 +1,7 @@
 import { openStore, NOW, Inc } from "./store.js";
 import { UNITS, parseQty, formatQty, round, isoDate, daysSince, ageText, matches, urgentFirst, addMonths, expiryState, expiryText, fold } from "./model.js";
-import { ICONS, iconFor } from "./food.js";
+import { ICONS, resolveIcon } from "./food.js";
+import { GLYPHS } from "./glyphs.js";
 
 const root = document.getElementById("app");
 const OLD_DAYS = 180; // ennyi nap után kap kiemelést egy tétel, ha nincs megadva lejárata
@@ -26,6 +27,19 @@ function h(tag, props = {}, ...children) {
   }
   el.append(...children.flat().filter((c) => c != null && c !== false));
   return el;
+}
+
+/** Font Awesome ikon; díszítés, a jelentését mindig szöveg is hordozza. */
+function foodIcon(id) {
+  const [, glyph, color] = ICONS[id];
+  const [viewBox, d] = GLYPHS[glyph];
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of Object.entries({ viewBox, class: `food ${color}`, "aria-hidden": "true" })) svg.setAttribute(k, v);
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", d);
+  svg.append(path);
+  return svg;
 }
 
 function toast(text) {
@@ -110,16 +124,17 @@ function itemDialog(item) {
   const choose = (value) => { icon = value; showIcon(); togglePicker(false); iconButton.focus(); };
   const picker = h("div", { class: "picker", hidden: true, role: "group", "aria-label": "Ikon választása" },
     h("button", { type: "button", class: "auto", onclick: () => choose("") }, "Automatikus, a név alapján"),
-    ICONS.map((x) => h("button", { type: "button", "data-icon": x, onclick: () => choose(x) }, x)));
+    Object.entries(ICONS).map(([id, [label]]) =>
+      h("button", { type: "button", "data-icon": id, onclick: () => choose(id) }, foodIcon(id), h("span", {}, label))));
   function togglePicker(open) {
     picker.hidden = !open;
     iconButton.setAttribute("aria-expanded", String(open));
   }
   function showIcon() {
-    const current = icon || iconFor(name.value);
-    iconButton.textContent = current;
-    iconButton.setAttribute("aria-label", `Ikon: ${current}. Módosítás`);
-    for (const b of picker.children) b.setAttribute("aria-pressed", String((b.dataset.icon ?? "") === icon));
+    const current = resolveIcon(icon, name.value);
+    iconButton.replaceChildren(foodIcon(current));
+    iconButton.setAttribute("aria-label", `Ikon: ${ICONS[current][0]}. Módosítás`);
+    for (const b of picker.children) b.setAttribute("aria-pressed", String((b.dataset.icon ?? "") === (icon && current)));
   }
   showIcon();
   // A gyorsgomb a betétel napjától számol, és követi, ha azt utólag átírják.
@@ -255,7 +270,7 @@ function itemRow(item) {
   const old = !expiry && daysSince(item.frozenAt) >= OLD_DAYS;
   return h("li", { class: "item" },
     h("button", { class: "item-main", "aria-label": `${item.name} szerkesztése`, onclick: () => itemDialog(item) },
-      h("span", { class: "item-icon", "aria-hidden": "true" }, item.icon || iconFor(item.name)),
+      h("span", { class: "item-icon" }, foodIcon(resolveIcon(item.icon, item.name))),
       h("span", { class: "item-name" }, item.name),
       h("span", { class: "item-qty" }, qtyText(item)),
       h("span", { class: "item-meta" },
